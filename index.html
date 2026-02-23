@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Why CS & AI are Awesome! - Mad Libs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .input-field {
+            @apply w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all;
+        }
+        .label-text {
+            @apply text-sm font-semibold text-gray-600 mb-1;
+        }
+        .card {
+            @apply bg-white p-6 sm:p-8 rounded-2xl shadow-lg transition-transform transform hover:scale-105;
+        }
+        #errorMessage {
+            @apply hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg relative mb-6;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-2xl mx-auto">
+        <!-- Main Form Card -->
+        <div id="madLibsForm" class="card">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl sm:text-4xl font-bold text-gray-800">Why CS & AI are Awesome!</h1>
+                <p class="text-gray-500 mt-2">Fill in the blanks below to create your story!</p>
+            </div>
+
+            <!-- Error Message Box -->
+            <div id="errorMessage">
+                <strong class="font-bold">Oops!</strong>
+                <span class="block sm:inline">Please fill out all the fields to see your story.</span>
+            </div>
+
+            <!-- Input Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                    <label for="noun1" class="label-text">Noun</label>
+                    <input type="text" id="noun1" placeholder="e.g., wizard, chef" class="input-field">
+                </div>
+                <div>
+                    <label for="verb1" class="label-text">Verb</label>
+                    <input type="text" id="verb1" placeholder="e.g., dance, sing" class="input-field">
+                </div>
+                <div>
+                    <label for="adjective1" class="label-text">Adjective</label>
+                    <input type="text" id="adjective1" placeholder="e.g., silly, shiny" class="input-field">
+                </div>
+                <div>
+                    <label for="pluralNoun1" class="label-text">Plural Noun</label>
+                    <input type="text" id="pluralNoun1" placeholder="e.g., jokes, stories" class="input-field">
+                </div>
+                <div>
+                    <label for="verbIng" class="label-text">Verb ending in "ing"</label>
+                    <input type="text" id="verbIng" placeholder="e.g., drawing, laughing" class="input-field">
+                </div>
+                <div>
+                    <label for="animal" class="label-text">Animal</label>
+                    <input type="text" id="animal" placeholder="e.g., penguin, dragon" class="input-field">
+                </div>
+                 <div>
+                    <label for="adverb" class="label-text">Adverb</label>
+                    <input type="text" id="adverb" placeholder="e.g., creatively, quickly" class="input-field">
+                </div>
+                <div>
+                    <label for="sillyObject" class="label-text">Silly Object</label>
+                    <input type="text" id="sillyObject" placeholder="e.g., rubber chicken" class="input-field">
+                </div>
+                <div>
+                    <label for="adjective2" class="label-text">Another Adjective</label>
+                    <input type="text" id="adjective2" placeholder="e.g., amazing, gigantic" class="input-field">
+                </div>
+                <div>
+                    <label for="pluralNoun2" class="label-text">Another Plural Noun</label>
+                    <input type="text" id="pluralNoun2" placeholder="e.g., monkeys, pillows" class="input-field">
+                </div>
+            </div>
+
+            <!-- Generate Button -->
+            <div class="mt-8 text-center">
+                <button id="generateStory" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg shadow-md transition-transform transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-blue-300">
+                    Create My Story!
+                </button>
+            </div>
+        </div>
+
+        <!-- Story Display Card (Initially Hidden) -->
+        <div id="storyResult" class="card hidden">
+            <div class="text-center mb-6">
+                <h1 class="text-3xl sm:text-4xl font-bold text-gray-800">Your Awesome Story!</h1>
+            </div>
+            <p id="finalStory" class="text-gray-700 text-lg leading-relaxed p-4 bg-gray-50 rounded-lg"></p>
+            <div class="mt-8 text-center">
+                 <button id="playAgain" class="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg shadow-md transition-transform transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-green-300">
+                    Play Again
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get references to all the interactive elements
+        const generateButton = document.getElementById('generateStory');
+        const playAgainButton = document.getElementById('playAgain');
+        const madLibsForm = document.getElementById('madLibsForm');
+        const storyResult = document.getElementById('storyResult');
+        const finalStory = document.getElementById('finalStory');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // An array of all input field IDs for easy iteration
+        const inputIds = [
+            'noun1', 'verb1', 'adjective1', 'pluralNoun1', 'verbIng', 
+            'animal', 'adverb', 'sillyObject', 'adjective2', 'pluralNoun2'
+        ];
+
+        // Event listener for the 'Create My Story!' button
+        generateButton.addEventListener('click', () => {
+            let allFilled = true;
+            const values = {};
+
+            // Loop through each input field to get its value
+            inputIds.forEach(id => {
+                const element = document.getElementById(id);
+                if (element.value.trim() === '') {
+                    allFilled = false; // Mark as not filled if any field is empty
+                }
+                values[id] = element.value;
+            });
+
+            // If all fields are filled, create and show the story
+            if (allFilled) {
+                errorMessage.classList.add('hidden'); // Hide error message if it was showing
+
+                // Construct the story using template literals and the user's words
+                const story = `
+                    Learning about <strong>Computer Science</strong> and <strong>Artificial Intelligence</strong> is super important! 
+                    It's like learning how to be a digital <strong>${values.noun1}</strong>. 
+                    You can teach a computer to <strong>${values.verb1}</strong> and even build your own <strong>${values.adjective1}</strong> games. 
+                    With AI, you can make a robot that tells <strong>${values.pluralNoun1}</strong> or a program that can 
+                    recognize pictures of your favorite <strong>${values.animal}</strong> by just <strong>${values.verbIng}</strong> them. 
+                    It helps you think more <strong>${values.adverb}</strong> and solve tricky problems, 
+                    like figuring out how to get a <strong>${values.sillyObject}</strong> out of a tree. 
+                    So, if you want to create the future and build <strong>${values.adjective2}</strong> things, 
+                    you should definitely learn to code. It's more fun than a barrel of <strong>${values.pluralNoun2}</strong>!
+                `;
+
+                // Display the story and hide the form
+                finalStory.innerHTML = story;
+                madLibsForm.classList.add('hidden');
+                storyResult.classList.remove('hidden');
+            } else {
+                // If any field is empty, show the error message
+                errorMessage.classList.remove('hidden');
+            }
+        });
+
+        // Event listener for the 'Play Again' button
+        playAgainButton.addEventListener('click', () => {
+            // Reset all input fields
+            inputIds.forEach(id => {
+                document.getElementById(id).value = '';
+            });
+
+            // Hide the story and show the form again
+            storyResult.classList.add('hidden');
+            madLibsForm.classList.remove('hidden');
+            errorMessage.classList.add('hidden'); // Ensure error is hidden on reset
+        });
+    </script>
+</body>
+</html>
